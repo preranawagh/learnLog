@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Trash2, Users, Clock, ChevronRight } from 'lucide-react'
 import ProgressBar from './ProgressBar'
 import './ClassroomCard.css'
 
 export default function ClassroomCard({ classroom, variant = 'teaching', onDelete, index = 0 }) {
+  const navigate = useNavigate()
   const isTeaching = variant === 'teaching'
   const linkTo = isTeaching ? `/classroom/${classroom.id}/admin` : `/classroom/${classroom.id}`
 
@@ -16,8 +17,16 @@ export default function ClassroomCard({ classroom, variant = 'teaching', onDelet
   }
 
   return (
-    <Link
-      to={linkTo}
+    <article
+      role="button"
+      tabIndex={0}
+      onClick={() => navigate(linkTo)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          navigate(linkTo)
+        }
+      }}
       className={`classroom-card card animate-fade-in-up delay-${Math.min(index + 1, 6)}`}
       id={`classroom-card-${classroom.id}`}
     >
@@ -25,7 +34,16 @@ export default function ClassroomCard({ classroom, variant = 'teaching', onDelet
         <div className="classroom-card-title-row">
           <h3 className="classroom-card-title">{classroom.name}</h3>
           {isTeaching && onDelete && (
-            <button className="btn-icon btn-delete-card" onClick={handleDelete} title="Delete classroom">
+            <button
+              type="button"
+              className="btn-icon btn-delete-card"
+              onMouseDown={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+              }}
+              onClick={handleDelete}
+              title="Delete classroom"
+            >
               <Trash2 size={14} />
             </button>
           )}
@@ -66,6 +84,6 @@ export default function ClassroomCard({ classroom, variant = 'teaching', onDelet
         <span className="card-action-text">{isTeaching ? 'Manage' : 'Continue'}</span>
         <ChevronRight size={14} />
       </div>
-    </Link>
+    </article>
   )
 }

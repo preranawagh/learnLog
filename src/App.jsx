@@ -32,21 +32,32 @@ function PublicRoute({ children }) {
 function App() {
   const { isAuthenticated } = useAuth()
 
+  const protectedRoutes = (
+    <Routes>
+      <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/classroom/:id/admin" element={<ProtectedRoute><AdminWorkspace /></ProtectedRoute>} />
+      <Route path="/classroom/:id" element={<ProtectedRoute><StudentWorkspace /></ProtectedRoute>} />
+    </Routes>
+  )
+
   return (
     <>
-      {isAuthenticated && <Navbar />}
       <Routes>
-        {/* Public routes */}
         <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
         <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
-
-        {/* Protected routes */}
-        <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-        <Route path="/classroom/:id/admin" element={<ProtectedRoute><AdminWorkspace /></ProtectedRoute>} />
-        <Route path="/classroom/:id" element={<ProtectedRoute><StudentWorkspace /></ProtectedRoute>} />
-
-        {/* Catch-all */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route
+          path="/*"
+          element={
+            isAuthenticated ? (
+              <div className="app-shell">
+                <Navbar />
+                <div className="app-shell-content">{protectedRoutes}</div>
+              </div>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
       </Routes>
     </>
   )

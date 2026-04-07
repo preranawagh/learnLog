@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Plus, KeyRound, Flame, Loader2, Target } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { Plus, KeyRound, Loader2, Target, Clock3 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import ClassroomCard from '../components/ClassroomCard'
 import CreateClassroomModal from '../components/CreateClassroomModal'
@@ -7,23 +8,15 @@ import JoinClassroomModal from '../components/JoinClassroomModal'
 import { getClassrooms, createClassroom, deleteClassroom, joinClassroom } from '../api'
 import './Dashboard.css'
 
-const QUOTES = [
-  "The grind doesn't stop. Neither do you.",
-  "Discipline is choosing between what you want now and what you want most.",
-  "Every lesson completed is a brick in your empire.",
-  "Hard work beats talent when talent doesn't work hard.",
-  "Success is built one lesson at a time.",
-]
-
 export default function Dashboard() {
   const { user } = useAuth()
+  const [searchParams] = useSearchParams()
   const [teaching, setTeaching] = useState([])
   const [learning, setLearning] = useState([])
   const [loading, setLoading] = useState(true)
   const [createOpen, setCreateOpen] = useState(false)
   const [joinOpen, setJoinOpen] = useState(false)
-
-  const quote = QUOTES[Math.floor(Date.now() / 86400000) % QUOTES.length]
+  const view = searchParams.get('view') || 'all'
 
   useEffect(() => { loadData() }, [])
 
@@ -73,31 +66,89 @@ export default function Dashboard() {
   }
 
   const isEmpty = teaching.length === 0 && learning.length === 0
+  const showDashboardHeader = view === 'all'
+  const showTeaching = view === 'all' || view === 'teaching'
+  const showLearning = view === 'all' || view === 'learning'
+  const isTeachingEmptyView = view === 'teaching' && teaching.length === 0
+  const isLearningEmptyView = view === 'learning' && learning.length === 0
+  const recentWatches = [...learning]
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    .slice(0, 4)
 
   return (
     <main className="page" id="dashboard-page">
       <div className="container">
-        {/* Header */}
-        <div className="dashboard-header animate-fade-in-up">
-          <div className="dashboard-header-text">
-            <h1 className="dashboard-title">
-              <Flame size={30} className="title-flame" />
-              Hey, {user?.username || 'Warrior'}
-            </h1>
-            <p className="dashboard-quote">"{quote}"</p>
-          </div>
+        {showDashboardHeader && (
+          <>
+            <div className="account-strip animate-fade-in-up">
+              <span className="account-meta">{teaching.length} teaching • {learning.length} learning</span>
+            </div>
 
-          <div className="dashboard-actions">
-            <button className="btn btn-primary" onClick={() => setCreateOpen(true)} id="create-classroom-btn">
-              <Plus size={16} /> Create
-            </button>
-            <button className="btn btn-secondary" onClick={() => setJoinOpen(true)} id="join-classroom-btn">
-              <KeyRound size={16} /> Join
-            </button>
-          </div>
-        </div>
+          <div className="dashboard-header animate-fade-in-up">
+            <div className="dashboard-header-text">
+              <h1 className="dashboard-title">
+                Hey, {user?.username || 'Warrior'}
+              </h1>
+              <p className="dashboard-subtitle">Manage your classes and continue learning from one place.</p>
+            </div>
 
-        {isEmpty ? (
+            <div className="dashboard-actions">
+              <button className="btn btn-primary" onClick={() => setCreateOpen(true)} id="create-classroom-btn">
+                <Plus size={16} /> Create class
+              </button>
+              <button className="btn btn-secondary" onClick={() => setJoinOpen(true)} id="join-classroom-btn">
+                <KeyRound size={16} /> Join class
+              </button>
+            </div>
+          </div>
+          </>
+        )}
+
+        {showDashboardHeader && recentWatches.length > 0 && (
+          <section className="dashboard-section recent-watch-section animate-fade-in-up delay-1">
+            <div className="section-heading-row">
+              <h2 className="section-heading">Recent Watches</h2>
+            </div>
+            <div className="recent-watch-row">
+              {recentWatches.map((item) => (
+                <article key={item.id} className="recent-watch-card">
+                  <div className="recent-watch-top">
+                    <h3>{item.name}</h3>
+                    <span>{item.progress || 0}%</span>
+                  </div>
+                  <div className="recent-watch-track">
+                    <span style={{ width: `${item.progress || 0}%` }} />
+                  </div>
+                  <p><Clock3 size={12} /> {item.completed_lessons || 0}/{item.total_lessons || 0} lessons completed</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {isTeachingEmptyView ? (
+          <div className="empty-state animate-fade-in-up delay-2">
+            <div className="empty-icon"><Target size={48} /></div>
+            <h2>You've not created any classroom</h2>
+            <p>Create a classroom to start teaching.</p>
+            <div className="empty-actions">
+              <button className="btn btn-primary" onClick={() => setCreateOpen(true)}>
+                <Plus size={16} /> Create Classroom
+              </button>
+            </div>
+          </div>
+        ) : isLearningEmptyView ? (
+          <div className="empty-state animate-fade-in-up delay-2">
+            <div className="empty-icon"><Target size={48} /></div>
+            <h2>You've not joined anything</h2>
+            <p>Join a classroom to start learning.</p>
+            <div className="empty-actions">
+              <button className="btn btn-secondary" onClick={() => setJoinOpen(true)}>
+                <KeyRound size={16} /> Join Classroom
+              </button>
+            </div>
+          </div>
+        ) : isEmpty ? (
           <div className="empty-state animate-fade-in-up delay-2">
             <div className="empty-icon"><Target size={48} /></div>
             <h2>The journey starts now</h2>
@@ -114,9 +165,12 @@ export default function Dashboard() {
         ) : (
           <>
             {/* Teaching Section */}
-            {teaching.length > 0 && (
+            {showTeaching && teaching.length > 0 && (
               <section className="dashboard-section animate-fade-in-up delay-1" id="teaching-section">
-                <h2 className="section-heading">🔥 Teaching</h2>
+                <div className="section-heading-row">
+                  <h2 className="section-heading">Teaching</h2>
+                  <span className="section-count">{teaching.length} class{teaching.length > 1 ? 'es' : ''}</span>
+                </div>
                 <div className="classroom-grid">
                   {teaching.map((c, i) => (
                     <ClassroomCard key={c.id} classroom={c} variant="teaching" onDelete={handleDelete} index={i} />
@@ -126,9 +180,12 @@ export default function Dashboard() {
             )}
 
             {/* Learning Section */}
-            {learning.length > 0 && (
+            {showLearning && learning.length > 0 && (
               <section className="dashboard-section animate-fade-in-up delay-2" id="learning-section">
-                <h2 className="section-heading">📖 Learning</h2>
+                <div className="section-heading-row">
+                  <h2 className="section-heading">Learning</h2>
+                  <span className="section-count">{learning.length} class{learning.length > 1 ? 'es' : ''}</span>
+                </div>
                 <div className="classroom-grid">
                   {learning.map((c, i) => (
                     <ClassroomCard key={c.id} classroom={c} variant="learning" index={i} />

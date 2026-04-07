@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams } from 'react-router-dom'
-import { Loader2, Calendar, FileText, FolderOpen, Flame, Trophy } from 'lucide-react'
+import { Loader2, Calendar, FileText, FolderOpen } from 'lucide-react'
 import ProgressBar from '../components/ProgressBar'
 import FolderUpload from '../components/FolderUpload'
 import FolderTree from '../components/FolderTree'
@@ -87,32 +87,14 @@ export default function CourseDetail() {
   })
 
   const progress = course.progress || 0
-  const isComplete = progress === 100 && (course.total_lessons || 0) > 0
-
-  function getProgressMessage() {
-    if (isComplete) return "🏆 Mission accomplished. You conquered this."
-    if (progress >= 75) return "Almost there. Don't stop now."
-    if (progress >= 50) return "Halfway through. Keep the fire burning."
-    if (progress >= 25) return "Building momentum. Stay focused."
-    if (progress > 0) return "The grind has begun. Keep pushing."
-    return "Zero excuses. Start now."
-  }
-
   return (
     <main className="page" id="course-detail-page">
       <div className="container">
         {/* Course Header */}
         <div className="course-detail-header animate-fade-in-up">
           <div className="detail-title-row">
-            {isComplete ? (
-              <Trophy size={28} className="detail-title-icon icon-complete" />
-            ) : (
-              <Flame size={28} className="detail-title-icon" />
-            )}
             <h1>{course.title}</h1>
           </div>
-
-          <p className="detail-motivation">{getProgressMessage()}</p>
 
           <div className="course-detail-meta">
             <span className="meta-chip">
@@ -148,9 +130,6 @@ export default function CourseDetail() {
           {/* Tree section */}
           <section className="detail-section animate-fade-in-up delay-3" id="tree-section">
             <h2 className="section-title">Course Content</h2>
-            <p className="section-desc">
-              Click any lesson to open it — progress is tracked automatically.
-            </p>
             <div className="tree-container card">
               <FolderTree nodes={nodes} onToggleLesson={handleToggleLesson} />
             </div>

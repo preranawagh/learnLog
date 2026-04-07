@@ -36,7 +36,10 @@ export default function JoinClassroomModal({ isOpen, onClose, onSubmit }) {
     <div className="modal-overlay animate-fade-in" onClick={handleOverlayClick} id="join-classroom-modal">
       <div className="modal-content animate-scale-in" role="dialog" aria-modal="true">
         <div className="modal-header">
-          <h2>Join Classroom</h2>
+          <div>
+            <h2>Join class</h2>
+            <p className="modal-subtitle">Use an invite code shared by your teacher.</p>
+          </div>
           <button className="btn-icon btn-ghost" onClick={() => { onClose(); setMessage(''); setError('') }}>
             <X size={18} />
           </button>
@@ -57,9 +60,10 @@ export default function JoinClassroomModal({ isOpen, onClose, onSubmit }) {
                 autoFocus
                 required
                 maxLength={8}
-                style={{ paddingLeft: '40px', textTransform: 'uppercase', letterSpacing: '0.15em', fontWeight: 700 }}
+                className="invite-code-input"
               />
             </div>
+            <small className="field-hint">Code is case-insensitive. Your request may need teacher approval.</small>
           </div>
           <div className="modal-actions">
             <button type="button" className="btn btn-secondary" onClick={() => { onClose(); setMessage(''); setError('') }}>Cancel</button>

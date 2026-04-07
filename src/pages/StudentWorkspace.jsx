@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams } from 'react-router-dom'
-import { Loader2, Flame, Trophy, Calendar, FileText, FolderOpen } from 'lucide-react'
+import { Loader2, Calendar, FileText, FolderOpen } from 'lucide-react'
 import ProgressBar from '../components/ProgressBar'
 import FolderTree from '../components/FolderTree'
 import { getClassroom, getNodes, updateProgress } from '../api'
@@ -54,10 +54,10 @@ export default function StudentWorkspace() {
 
   function showMilestone(pct) {
     const messages = {
-      25: "🔥 25% — Building momentum!",
-      50: "⚡ 50% — Halfway there. Keep it burning!",
-      75: "🚀 75% — Almost at the summit!",
-      100: "🏆 100% — You conquered it all!",
+      25: "25% - Building momentum.",
+      50: "50% - Halfway there. Keep going.",
+      75: "75% - Almost there.",
+      100: "100% - Completed.",
     }
     setMilestone(messages[pct] || null)
     setTimeout(() => setMilestone(null), 4000)
@@ -80,20 +80,9 @@ export default function StudentWorkspace() {
   }
 
   const progress = classroom.progress || 0
-  const isComplete = progress === 100 && (classroom.total_lessons || 0) > 0
-
   const formattedDate = new Date(classroom.created_at).toLocaleDateString('en-US', {
     month: 'long', day: 'numeric', year: 'numeric',
   })
-
-  function getProgressMessage() {
-    if (isComplete) return "Mission accomplished. You conquered this."
-    if (progress >= 75) return "Almost there. Don't stop now."
-    if (progress >= 50) return "Halfway through. Keep the fire burning."
-    if (progress >= 25) return "Building momentum. Stay focused."
-    if (progress > 0) return "The grind has begun. Keep pushing."
-    return "Zero excuses. Start now."
-  }
 
   return (
     <main className="page" id="student-workspace">
@@ -108,16 +97,10 @@ export default function StudentWorkspace() {
         {/* Header */}
         <div className="student-header animate-fade-in-up">
           <div className="student-title-row">
-            {isComplete ? (
-              <Trophy size={26} className="student-icon icon-complete" />
-            ) : (
-              <Flame size={26} className="student-icon" />
-            )}
             <h1>{classroom.name}</h1>
           </div>
 
           {classroom.description && <p className="student-desc">{classroom.description}</p>}
-          <p className="student-motivation">{getProgressMessage()}</p>
 
           <div className="student-meta">
             <span className="meta-chip"><Calendar size={14} /> {formattedDate}</span>
@@ -135,7 +118,6 @@ export default function StudentWorkspace() {
         {/* Content */}
         <section className="student-content animate-fade-in-up delay-2">
           <h2 className="section-title">Course Content</h2>
-          <p className="section-desc">Click any lesson to open it — progress is tracked automatically.</p>
           <div className="tree-container card">
             <FolderTree nodes={nodes} onToggleLesson={handleToggle} />
           </div>

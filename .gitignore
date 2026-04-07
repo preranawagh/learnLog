@@ -13,6 +13,9 @@ dist-ssr
 *.local
 
 # Environment variables
+.env
+.env.*
+!.env.example
 server/.env
 server/.env.*
 !server/.env.example
@@ -22,8 +25,14 @@ server/.env.*
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# Test/build caches
+coverage
+.cache
+.eslintcache

@@ -33,7 +33,10 @@ export default function CreateClassroomModal({ isOpen, onClose, onSubmit }) {
     <div className="modal-overlay animate-fade-in" onClick={handleOverlayClick} id="create-classroom-modal">
       <div className="modal-content animate-scale-in" role="dialog" aria-modal="true">
         <div className="modal-header">
-          <h2>Create Classroom</h2>
+          <div>
+            <h2>Create class</h2>
+            <p className="modal-subtitle">Set up a class space for lessons, files, and student progress.</p>
+          </div>
           <button className="btn-icon btn-ghost" onClick={onClose} id="modal-close-btn">
             <X size={18} />
           </button>
@@ -46,20 +49,21 @@ export default function CreateClassroomModal({ isOpen, onClose, onSubmit }) {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. React Masterclass, AWS Security..."
+              placeholder="e.g. BTech Sem VI, Data Structures"
               autoFocus
               required
             />
           </div>
           <div className="form-group">
-            <label htmlFor="classroom-desc-input">Description (optional)</label>
+            <label htmlFor="classroom-desc-input">Description</label>
             <textarea
               id="classroom-desc-input"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What will students learn?"
+              placeholder="Optional short summary for students"
               rows={3}
             />
+            <small className="field-hint">This appears on classroom cards for quick context.</small>
           </div>
           <div className="modal-actions">
             <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
